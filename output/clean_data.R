@@ -49,6 +49,7 @@ raw_plot <- ggplot(oc_ready,
   labs(x = "Diesel PM (tons/yr)", 
         y = "Number of tracts",
        title = "Raw Diesel Data Distribution") +
+# Tie it all together
   theme_minimal()
 
 

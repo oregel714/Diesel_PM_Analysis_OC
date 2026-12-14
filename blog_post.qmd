@@ -24,7 +24,7 @@ source(here("output", "clean_data.R"))
 ```
 ## Background 
 
-My original idea for this data analysis project was to look at soil lead data in Santa Ana, CA, my hometown. In 2017, an investigative report was written regarding unsafe levels of lead in certain disadvantaged areas of Santa Ana, particularly in areas where children are present (Cabrera, 2017). The Orange County Environmental Justice group (OCEJ) created a movement called '¡Plo No Santa Ana!' where the group partnered with various organizations including the University of California of Irvine Department of Public Health and Jovenes Cultivando Cambios (Youth Cultivating Change) to gather soil samples in 2018. The results of the soil tests were conclusive and community effort was focussed on soil remediation in the areas affected by lead. 
+My original idea for this data analysis project was to look at soil lead data in Santa Ana, CA, my hometown. In 2017, an investigative report was written regarding unsafe levels of lead in certain disadvantaged areas of Santa Ana, particularly in areas where children are present (Cabrera, 2017). The Orange County Environmental Justice group (OCEJ) created a movement called '¡Plo-No Santa Ana!' where the group partnered with various organizations including the University of California, Irvine Department of Public Health and Jovenes Cultivando Cambios (Youth Cultivating Change) to gather soil samples in 2018. The results of the soil tests were conclusive and community effort was focused on soil remediation in the areas affected by lead. 
 
 I was, and still am, very inspired by this mission to look at pollution burdens that disproportionately affect disadvantaged communities. Thus, I decided to utilize data from the CalEnviroScreen 5.0 report to analyze potentially disproportionate pollution burdens on communities in poverty within Orange County. 
 
@@ -33,14 +33,14 @@ I was, and still am, very inspired by this mission to look at pollution burdens 
 
 To provide insight into this question, I utilized data from the publicly accessible CalEnviroScreen 5.0 mapping tool which identifies communities in California that are most affected by sources of pollution displayed via census tract data. 
 
-While not directly correlated to lead soil levels like the situation in Santa Ana, I wanted to explore an adjacent pollution burden that affects communities on the county level. A place like Orange County has many large freeways which run through it, and as of 2019, approximately 300,000 cars on a daily basis (Jackman, 2020). Such volume includes large trucks which emit diesel particulate matter to communities along these freeways, many of which are often minority populations or classified under the poverty line (Ramirez et al., 2025). Thus, I chose this dataset as it possessed data on impoverished communities, diesel emissions, traffic, and populations. 
+While not directly correlated to soil lead levels like the situation in Santa Ana, I wanted to explore an adjacent pollution burden that affects communities on the county level. A place like Orange County has many large freeways which run through it, and as of 2019, approximately 300,000 cars daily (Jackman, 2020). Such volume includes large trucks which emit diesel particulate matter to communities along these freeways, many of which are often minority populations or classified under the poverty line (Ramirez et al., 2025). Thus, I chose this dataset as it possessed data on impoverished communities, diesel emissions, traffic, and populations. 
 
 ### Variables of Interest: 
-- **Poverty:** Percentage of people living below twice the federal poverty level (tons/year)
+- **Poverty:** Percentage of people living below twice the federal poverty level (%)
 - **Traffic:** Traffic density, in vehicle-kilometers per hour per road-length, within 150 meters of the census tract boundary 
-- **Diesel PM:** Diesel PM emissions from on-road and non-road sources within and near populated blocks
+- **Diesel PM:** Diesel PM emissions from on-road and non-road sources within and near populated blocks (tons/year)
 
-### Direct Acyclical Graph (DAG)
+### Directed Acyclic Graph (DAG)
 ```{mermaid}
 %%| label: fig-dag
 %%| fig-cap: "Causal relationships between poverty (POV) and diesel PM."
@@ -53,7 +53,7 @@ flowchart LR
     Poverty ==> Diesel
 
 ```
-The DAG displays the theoretical relationship between the two predictors (traffic density and poverty percentage) and the response variable (Diesel PM). The reason that the arrow from poverty is going into diesel is to imply that lower-income areas possess less ability to avoid harmful emissions due to historical zoning laws and the location of affordable housing (Ramirez et al., 2025). Traffic density is directly correlated to how diesel emissions enter low-income neighborhoods. Additionally, traffic is a confounding variable which means it has influence on both traffic density and poverty percentage. Thus, we will include traffic density in a seperate model along with poverty percentage.
+The DAG displays the theoretical relationship between the two predictors (traffic density and poverty percentage) and the response variable (Diesel PM). The reason that the arrow from poverty is going into diesel is to imply that lower-income areas possess less ability to avoid harmful emissions due to historical zoning laws and the location of affordable housing (Ramirez et al., 2025). Traffic density is directly correlated to how diesel emissions enter low-income neighborhoods. Additionally, traffic is a confounding variable which means it has influence on both Diesel PM and poverty percentage. Thus, we will include traffic density in a separate model along with poverty percentage.
 
 ### Initial Data Exploration 
 
@@ -62,16 +62,16 @@ After loading and cleaning the data, I plotted the distribution of the raw diese
 ```{r}
 raw_plot
 ```
-Based on this visual, the raw diesel data is heavily skewed to the right. In order to visualize this properly, I decided to transform the raw diesel data into 'log_diesel' which puts the data on the log scale. The main assumption here, in the context of our model, is that each point of poverty multiplies diesel by the same percentage. This is more realistic as pollution varies by order of magnitude between tracts. This will mainly come into play when reporting the results of the models, but for now, this will allow me to visualize the data in a more symmetrical way. 
+Based on this visual, the raw diesel data is heavily skewed to the right. I decided to transform the raw diesel data into 'log_diesel' which puts the data on the log scale. The main assumption here, in the context of our model, is that each point of poverty multiplies diesel by the same percentage. This is more realistic as pollution varies by orders of magnitude between tracts. This will mainly come into play when reporting the results of the models, but for now, this will allow me to visualize the data in a more symmetrical way. 
 
 ```{r}
 diesel_plot
 ```
-This distribution looks more normally distributed, but with the log transformation, this would be considered log-normal instead which is centered around -3. When I model my variables, I will use log_diesel as this will allow me treat the differences between tracts as proportional (log) than absolute (raw). 
+This distribution looks more normally distributed, but with the log transformation, this would be considered log-normal instead which is centered around -3. When I model my variables, I will use log_diesel as this will allow me to treat the differences between tracts as proportional (log) rather than absolute (raw). 
 
 ## Statistical Models
 
-The statistical models that I've decided on are Ordinary Least Squares (OLS) linear regressions. I chose these models as my response variable is continuous Due to my response variable having been transformed into a log value, these models are considered *log-level* models. 
+The statistical models that I've decided on are Ordinary Least Squares (OLS) linear regressions. I chose these models as my response variable is continuous.  Due to my response variable having been transformed into a log value, these models are considered *log-level* models. 
 The following models explore how diesel emissions change with tract poverty. Model 1 explores poverty alone and Model 2 adds traffic as an additional predictor (and because it's a confounding variable). 
 
 - Simple Linear Regression (model 1): $\log(\text{diesel}_i) = \beta_0 + \beta_1 \text{pov}_i + \varepsilon_i$
@@ -86,7 +86,7 @@ In both models, beta1 is the expected change in log(diesel) for a 1-point increa
 
 The CalEnviroScreen 5.0 report includes numerous pollution variables which can have the potential of influencing one another. Making a DAG of all the variables would be too complex for the scope of this assignment so I kept it at three with traffic being the confounding variable of poverty and diesel PM. Additionally, diesel PM has the potential to influence the poverty variable meaning the relationship can go both ways. This would require a separate set of models to analyze. Lastly, the data is using census tracts which don't apply at the individual level means generalization is taking place over large areas. 
 
-## Inferenece
+## Inference
 
 ### Hypotheses:
 
@@ -94,7 +94,7 @@ If poverty has no association with diesel PM, tracts with more poverty would hav
 
 - H0 (null): beta1 = 0 
 
-- H1 (alternate): beta1 > 0 
+- HA (alternative): beta1 > 0 
 
 ### Models
 
@@ -114,17 +114,17 @@ summary(model_1)
 summary(model_2)
 ```
 *Interpretation:*
-- Intercept (-3.83): The predicted log(diesel) for a tract with 0% poverty. This is impossible. 
+- Intercept (-3.83): The predicted log(diesel) for a tract with 0% poverty and 0 value for traffic. This is impossible. 
 
 - pov (0.0166): Holding all else constant, each 1-point increase in poverty increases diesel by 1.7%. 
 
-- traffic (0.000746): Holding all else constant, each additional 100 vehicle-kilometer per hour per kilometer of road increases diesel by 7.5%.
+- traffic (0.000746): Holding all else constant, each additional 100 vehicle-kilometer per hour per kilometer of road increases diesel by 7.7% (scaled to 100 units).
 
 
 ### Visualization of Hypotheses 
 ```{r}
 #| label: fig-hypothesis
-# Add two hypothesis lines (H0) and (H1)
+# Add two hypothesis lines (H0) and (HA)
 hypothesis_lines <- tibble(
   hypothesis = c("H0: No relationship (slope = 0)",
                  "HA: Fitted slope from model 1"),
@@ -151,7 +151,7 @@ ggplot(oc_transformed,
   scale_linetype_manual(values = c("dashed", "solid")) +
 # Change axis titles 
   labs(x = "Population below twice the poverty line (%)",
-       y = "log(Diesel) PM",
+       y = "log(Diesel PM)",
        color = NULL, linetype = NULL) +
 # Keep theme simple 
   theme_minimal() +
@@ -167,18 +167,18 @@ The flat dashed line is perfectly horizontal as it assumes the null hypothesis t
 
 - **Model 2:** t = 5.6, p < 0.001
 
-Based on our p-values and using a significance level of a = 0.05, we reject the null hypothesis in both models. The p-value implies if poverty had no effect on diesel, a slope as large as we have observed would almost never occur by chance. Something to note, however, is the census tracts are technically spatially dependent. The addition of the traffic variable not only accounts for the confounder, but it helps explain how much roads contribute to diesel PM overall. One thing to note about the 
+Based on our p-values and using a significance level of alpha = 0.05, we reject the null hypothesis in both models. The p-value implies if poverty had no effect on diesel, a slope as large as we have observed would almost never occur by chance. Something to note, however, is the census tracts are technically spatially dependent. The addition of the traffic variable not only accounts for the confounder, but it helps explain how much roads contribute to diesel PM overall.
 
 ## Answering the question:
-There is evidence to suggest that diesel PM pollution is unevenly distributed acorss Orange County. However, there is a caveat with one of the assumptions of an OLS linear regression. The census tracts are not spatially independent which means the diesel PM emissions that one census tract is experiencing is very likely to be similar to the surrounding census tracts. A future expansion of this work would involve accounting for this spatial independency such as a Moran's I test for spatial correlation based on tract locations. 
+There is evidence to suggest that diesel PM pollution is unevenly distributed across Orange County. However, there is a caveat with one of the assumptions of an OLS linear regression. The census tracts are not spatially independent which means the diesel PM emissions that one census tract is experiencing is very likely to be similar to the surrounding census tracts. A future expansion of this work would involve accounting for this spatial dependency such as a Moran's I test for spatial correlation based on tract locations. 
 
 
 ### References 
 
 
-¡plo-no! Santa Ana. OCEJ. (n.d.). https://www.ocej.org/plonosantana 
+Cabrera, ¡plo-no! Santa Ana. OCEJ. (2017). https://www.ocej.org/plonosantana 
 
-Ramirez, A. F., Proussaloglou, E., Loukaitou-Sideris, A., & Wasserman, J. L. (2025). Exposing Freeway Inequalities in the Suburbs: The Cases of Pasadena and Pacoima. Journal of Planning History. https://doi.org/10.1177_15385132241265974
+Ramirez, A. F., Proussaloglou, E., Loukaitou-Sideris, A., & Wasserman, J. L. (2025). Exposing Freeway Inequalities in the Suburbs: The Cases of Pasadena and Pacoima. Journal of Planning History. https://doi.org/10.1177/15385132241265974
 
 Jackman, M. (2020). Traffic Flow Map 2019. Maps.octa.net. https://maps.octa.net/portal/home/item.html?id=28a4ae4fb1e745d19178ec2946579a92 
 
